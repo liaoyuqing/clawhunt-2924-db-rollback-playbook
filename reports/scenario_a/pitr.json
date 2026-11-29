@@ -1,0 +1,64 @@
+{
+  "manifest": "E:\\AI接单\\Clawhunt-2\\delivery\\work\\2924\\repo\\reports\\scenario_a\\manifest.json",
+  "release": "2026-11-29-sa",
+  "target": {
+    "lsn": "0/60000000"
+  },
+  "budgets": {
+    "pitr_seconds": 1800,
+    "switch_seconds": 900
+  },
+  "started_at": "2026-11-29T14:38:07.803905+00:00",
+  "phases": [
+    {
+      "phase": "stop any previous restore",
+      "seconds": 0.0,
+      "budget_seconds": null,
+      "within_budget": null
+    },
+    {
+      "phase": "extract base backup",
+      "seconds": 2.17,
+      "budget_seconds": null,
+      "within_budget": null
+    },
+    {
+      "phase": "write recovery config",
+      "seconds": 0.003,
+      "budget_seconds": null,
+      "within_budget": null
+    },
+    {
+      "phase": "start + replay WAL (PITR)",
+      "seconds": 5.306,
+      "budget_seconds": 1800,
+      "within_budget": true
+    },
+    {
+      "phase": "inspect recovery state",
+      "seconds": 0.512,
+      "budget_seconds": null,
+      "within_budget": null
+    }
+  ],
+  "pitr_seconds": 5.306239300000016,
+  "target_reached": {
+    "replayed_lsn": "0/60000060",
+    "configured_target_lsn": "0/60000000",
+    "in_recovery": "false",
+    "reached": true,
+    "target_lsn": "0/60000000"
+  },
+  "recovery_ok": true,
+  "row_counts_at_target": {
+    "alembic_version": 1,
+    "orgs": 100,
+    "sites": 12,
+    "members": 5000,
+    "resource_listings": 800
+  },
+  "alembic_version_at_target": "0006_reversible_change_log",
+  "pitr_within_budget": true,
+  "finished_at": "2026-11-29T14:38:17.776302+00:00",
+  "total_seconds": 7.991
+}

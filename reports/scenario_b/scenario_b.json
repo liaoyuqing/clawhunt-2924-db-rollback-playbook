@@ -1,0 +1,174 @@
+{
+  "scenario": "B: wrong data conversion",
+  "started_at": "2026-11-29T14:52:35.124119+00:00",
+  "steps": [
+    {
+      "phase": "build lab + alembic upgrade head",
+      "seconds": 4.241,
+      "budget_seconds": 300,
+      "within_budget": true
+    },
+    {
+      "phase": "seed",
+      "seconds": 0.396
+    },
+    {
+      "phase": "faulty release",
+      "seconds": 1.505,
+      "rc": 0
+    },
+    {
+      "phase": "measure",
+      "seconds": 0.34
+    },
+    {
+      "phase": "dry run",
+      "seconds": 0.164
+    },
+    {
+      "phase": "repair",
+      "seconds": 0.178,
+      "rc": 0
+    },
+    {
+      "phase": "verify snapshot",
+      "seconds": 0.893
+    },
+    {
+      "phase": "retention discovery",
+      "seconds": 0.181
+    },
+    {
+      "phase": "undo from snapshot",
+      "seconds": 0.648,
+      "rc": 0
+    }
+  ],
+  "parameters": {
+    "wrong_factor": 1000,
+    "plan_floor_cents": 1000,
+    "subset_predicate": "substr(id::text, 1, 2) < '40'",
+    "repair_predicate": "substr(id::text, 1, 2) < '40' AND monthly_fee_cents >= 1000000"
+  },
+  "revision_before_release": "0006_reversible_change_log",
+  "before_invariant": {
+    "rows": 5000,
+    "null_fee": 0,
+    "mrr_cents": 90618570
+  },
+  "before_subset": {
+    "rows": 1223,
+    "sum_cents": 22767014,
+    "hash": "-39002693246"
+  },
+  "before_eligible_rows": 833,
+  "revision_after_release": "9001_drill_bad_conversion",
+  "structure_intact": true,
+  "after_fault_invariant": {
+    "rows": 5000,
+    "null_fee": 0,
+    "mrr_cents": 22814196246
+  },
+  "after_fault_subset": {
+    "rows": 1223,
+    "sum_cents": 22746344690,
+    "hash": "12592894227"
+  },
+  "after_fault_targeted": {
+    "rows": 833,
+    "sum_cents": 22746324000,
+    "hash": "33295358698"
+  },
+  "fault_sample": [
+    {
+      "full_name": "测试联系人0054",
+      "monthly_fee_cents": 19900000
+    },
+    {
+      "full_name": "测试联系人0061",
+      "monthly_fee_cents": 29900000
+    },
+    {
+      "full_name": "测试联系人0062",
+      "monthly_fee_cents": 49900000
+    },
+    {
+      "full_name": "测试联系人0066",
+      "monthly_fee_cents": 19900000
+    },
+    {
+      "full_name": "测试联系人0068",
+      "monthly_fee_cents": 49900000
+    }
+  ],
+  "untouched_sample": [
+    {
+      "full_name": "测试联系人0001",
+      "monthly_fee_cents": 29900
+    },
+    {
+      "full_name": "测试联系人0002",
+      "monthly_fee_cents": 49900
+    },
+    {
+      "full_name": "测试联系人0004",
+      "monthly_fee_cents": 101
+    }
+  ],
+  "detection": {
+    "mrr_ratio_after_over_before": 251.761,
+    "per_row_upper_bound_in_schema": false,
+    "detected_by": "monthly-recurring-revenue alert: the total fee sum moved far beyond the planned change of the release while every row remained a positive integer of cents",
+    "targeted_rows": 833,
+    "targeted_sum_ratio": 27306.511
+  },
+  "affected_rows": 833,
+  "recomputable_rows": 833,
+  "predicate_matches_release_targets": true,
+  "exact_inverse_possible": true,
+  "dryrun": {
+    "rc": 3,
+    "rolled_back": true,
+    "snapshot_absent": true,
+    "data_unchanged": true,
+    "log": "dryrun_wrong_expectation.log",
+    "abort_message": [
+      "ABORT: pre_rows(833) != expected_rows(840) -> ROLLBACK"
+    ]
+  },
+  "repair_rc": 0,
+  "repair_committed": true,
+  "after_repair_invariant": {
+    "rows": 5000,
+    "null_fee": 0,
+    "mrr_cents": 90618570
+  },
+  "after_repair_subset": {
+    "rows": 1223,
+    "sum_cents": 22767014,
+    "hash": "-39002693246"
+  },
+  "repair_reproduces_pre_release_values": true,
+  "repair_ok": true,
+  "snapshot": {
+    "name": "_bak_members_20261129",
+    "exists": true,
+    "rows": 833,
+    "matches_affected": true,
+    "sum_matches_faulted_sum": true,
+    "column_count": 11,
+    "columns_match_source": true,
+    "retention_comment": "repair snapshot; drop after 30 days",
+    "retention_days": 30
+  },
+  "retention_job_sees": 1,
+  "after_undo_subset": {
+    "rows": 1223,
+    "sum_cents": 22746344690,
+    "hash": "12592894227"
+  },
+  "undo_restores_fault_state": true,
+  "recovery_ok": true,
+  "finished_at": "2026-11-29T14:52:48.543688+00:00",
+  "result": "PASS"
+}

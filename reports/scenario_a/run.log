@@ -1,0 +1,259 @@
+[      3ms] === build lab and apply migration train
+[      3ms] fixture revision removed: 9001_drill_drop_contact_email.py
+[    308ms] lab cluster already running on port 5432 with archive_mode = on
+[    314ms] WAL archive cleared and restored cluster removed
+[    314ms] ### resetting the drill databases
+[    315ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_35989.sql
+[    976ms] -> rc=0 661ms
+[    978ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_36653.sql
+[   1455ms] -> rc=0 477ms
+[   1456ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_37131.sql
+[   2068ms] -> rc=0 612ms
+[   2070ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_37745.sql
+[   2658ms] -> rc=0 587ms
+[   2659ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade head
+    | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    | INFO  [alembic.runtime.migration] Running upgrade  -> 0001_reversible_init, init member core tables (orgs, members)
+    | INFO  [alembic.runtime.migration] Running upgrade 0001_reversible_init -> 0002_expand_fee_cents, expand: add monthly_fee_cents and a partial lookup index
+    | INFO  [alembic.runtime.migration] Running upgrade 0002_expand_fee_cents -> 0003_destructive_drop_legacy_fee, destructive: backfill cents, then drop legacy fee columns
+    | INFO  [alembic.runtime.migration] Running upgrade 0003_destructive_drop_legacy_fee -> 0004_expand_resource_listings, expand: add resource_listings for the matchmaking module
+    | INFO  [alembic.runtime.migration] Running upgrade 0004_expand_resource_listings -> 0005_sites_table, add sites table used by the workspace operations module
+    | INFO  [alembic.runtime.migration] Running upgrade 0005_sites_table -> 0006_reversible_change_log, add change_log, the append-only journal used to replay post-release writes
+[   4117ms] -> rc=0 1458ms
+[   4120ms] fixture revision enabled: 9001_drill_drop_contact_email.py
+[   4120ms] === build lab and apply migration train: 4.117s
+[   4120ms] BUDGET build lab + alembic upgrade head: 4.117s <= 300s -> PASS
+[   4274ms] === load fictional seed data
+[   4275ms] $ C:\pgsql16\bin\psql.exe -X -v ON_ERROR_STOP=1 -d ms_platform -f E:\AI接单\Clawhunt-2\delivery\work\2924\repo\scripts\seed\seed_0005.sql
+    | SET
+    | TRUNCATE TABLE
+    | INSERT 0 100
+    | INSERT 0 12
+    | INSERT 0 5000
+    | INSERT 0 800
+    | ANALYZE
+    | ANALYZE
+    | ANALYZE
+    | ANALYZE
+[   4699ms] -> rc=0 424ms
+[   4699ms] === load fictional seed data: 0.425s
+[   5139ms] baseline: {"members": 5000, "orgs": 100, "emails_not_null": 5000}
+[   5148ms] === pre-release backup (mandatory before a destructive migration)
+[   5148ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe E:\AI接单\Clawhunt-2\delivery\work\2924\repo\scripts\preflight_backup.py --release 2026-11-29-sa --manifest E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\manifest.json
+[    120ms] lsn before backup: 0/5DBB7A70
+[    120ms] === archive switch
+[    121ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_41176.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/5DBB7A88
+    | (1 row)
+[    304ms] -> rc=0 182ms
+[    305ms] === archive switch done in 0.184s
+[   2305ms] === pg_basebackup (physical)
+[   2306ms] $ C:\pgsql16\bin\pg_basebackup.exe -D E:\pgtmp2924\backups\2026-11-29-sa -Ft -z -X stream -c fast -l preflight-2026-11-29-sa -h <PGHOST> -p 5432 -U postgres
+[  10962ms] -> rc=0 8655ms
+[  10963ms] === pg_basebackup (physical) done in 8.658s
+[  11232ms] recovery target: lsn=0/60000000 time=2026-11-29 14:37:32.181814Z
+[  11232ms] === archive WAL through the recovery target
+[  11368ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_52422.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/60000000
+    | (1 row)
+[  11489ms] -> rc=0 120ms
+[  12607ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_53661.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/60000000
+    | (1 row)
+[  12718ms] -> rc=0 110ms
+[  13843ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_54897.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/60000078
+    | (1 row)
+[  15407ms] -> rc=0 1564ms
+[  16572ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_57626.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  16744ms] -> rc=0 171ms
+[  17918ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_58973.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  18093ms] -> rc=0 174ms
+[  19269ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_60323.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  19418ms] -> rc=0 148ms
+[  20603ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_61657.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  20768ms] -> rc=0 165ms
+[  21997ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_63051.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  22235ms] -> rc=0 238ms
+[  23422ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_64476.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  23575ms] -> rc=0 152ms
+[  24729ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_65783.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  24870ms] -> rc=0 140ms
+[  26007ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_67061.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  26129ms] -> rc=0 122ms
+[  27310ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_68364.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  27480ms] -> rc=0 169ms
+[  28625ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_69678.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  28787ms] -> rc=0 161ms
+[  29973ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_71027.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  30152ms] -> rc=0 179ms
+[  31317ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_72371.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  31464ms] -> rc=0 146ms
+[  32616ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_73669.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000000
+    | (1 row)
+[  32804ms] -> rc=0 188ms
+[  33997ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_75051.sql
+    | pg_switch_wal 
+    | ---------------
+    |  0/61000078
+    | (1 row)
+[  34369ms] -> rc=0 372ms
+[  35513ms] archive covers lsn 0/60000000: last archived 000000010000000000000061 (segment 97 >= 97) after 17 switches
+[  35513ms] === archive WAL through the recovery target done in 24.281s
+[  35513ms] === pg_dump (logical)
+[  35514ms] $ C:\pgsql16\bin\pg_dump.exe -Fc -Z 6 -d ms_platform -f E:\pgtmp2924\backups\2026-11-29-sa\ms_platform.dump
+[  35949ms] -> rc=0 435ms
+[  35949ms] === pg_dump (logical) done in 0.436s
+[  38671ms] === pg_restore into scratch
+[  38673ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_79727.sql
+[  38942ms] -> rc=0 269ms
+[  38946ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_80000.sql
+[  39572ms] -> rc=0 626ms
+[  39574ms] $ C:\pgsql16\bin\pg_restore.exe -d ms_restore_check --no-owner --no-acl -j 2 E:\pgtmp2924\backups\2026-11-29-sa\ms_platform.dump
+[  40177ms] -> rc=0 602ms
+[  40177ms] === pg_restore into scratch done in 1.506s
+[  42798ms] usability check passed: every table matches on row count
+[  42826ms] sha256(base.tar.gz) = d751e8a170d0b3efc8e85f8927bc5da0600ce176498e72617e72a56ea9ab6d14
+[  42828ms] sha256(ms_platform.dump) = b61d3da553827dce70c4a31db1a047b2ef9096df76410f43cc9d1ab1ea6627b2
+[  42831ms] manifest -> E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\manifest.json
+[  42831ms] PREFLIGHT RESULT: PASS (destructive migration may proceed)
+[  48258ms] -> rc=0 43110ms
+[  48258ms] === pre-release backup (mandatory before a destructive migration): 43.111s
+[  48258ms] BUDGET preflight backup + restore verification: 43.111s <= 1800s -> PASS
+[  48259ms] === apply the faulty release (drops members.email)
+[  48259ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade 9001_drill_drop_contact_email
+    | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    | INFO  [alembic.runtime.migration] Running upgrade 0006_reversible_change_log -> 9001_drill_drop_contact_email, DRILL ONLY - the faulty release behind scenario A (accidental column drop).
+[  50360ms] -> rc=0 2101ms
+[  50361ms] === apply the faulty release (drops members.email): 2.101s
+[  50638ms] $ C:\pgsql16\bin\psql.exe -X -q -d ms_platform -f E:\pgtmp2924\sql\stmt_86311.sql
+    | psql:E:/pgtmp2924/sql/stmt_86311.sql:2: ERROR:  column "email" does not exist
+    | LINE 1: SELECT email FROM members LIMIT 1
+    |                ^
+[  50790ms] -> rc=3 151ms
+[  50791ms] symptom reproduced: ['psql:E:/pgtmp2924/sql/stmt_86311.sql:2: ERROR:  column "email" does not exist']
+[  50791ms] === capture post-release legitimate writes
+[  50794ms] $ C:\pgsql16\bin\psql.exe -X -q -d ms_platform -f E:\pgtmp2924\sql\stmt_86467.sql
+[  50958ms] -> rc=0 164ms
+[  50962ms] $ C:\pgsql16\bin\psql.exe -X -q -d ms_platform -f E:\pgtmp2924\sql\stmt_86635.sql
+[  51151ms] -> rc=0 189ms
+[  51155ms] $ C:\pgsql16\bin\psql.exe -X -q -d ms_platform -f E:\pgtmp2924\sql\stmt_86829.sql
+[  51353ms] -> rc=0 197ms
+[  51354ms] === capture post-release legitimate writes: 0.564s
+[  51693ms] post-release writes: members=12 journal=12
+[  51693ms] === export the write journal out of the broken database
+[  51695ms] $ C:\pgsql16\bin\psql.exe -X -q -d ms_platform -f E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\export_journal.sql
+[  51866ms] -> rc=0 171ms
+[  51867ms] === export the write journal out of the broken database: 0.174s
+[  51869ms] === PITR to the preflight target
+[  51869ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe E:\AI接单\Clawhunt-2\delivery\work\2924\repo\scripts\pitr_restore.py --manifest E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\manifest.json --target-lsn 0/60000000 --report E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\pitr.json
+    | [      3ms] manifest: E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\manifest.json (release 2026-11-29-sa)
+    | [      3ms] --- stop any previous restore
+    | [      3ms] no previous restore cluster to stop
+    | [      3ms] --- stop any previous restore: 0.0s
+    | [      3ms] --- extract base backup
+    | [      4ms] extracting base.tar.gz -> E:\pgtmp2924\restore
+    | [      4ms] $ C:\pgsql16\bin\pg_ctl.exe --version
+    |     | pg_ctl (PostgreSQL) 16.4
+    | [     73ms] -> rc=0 68ms
+    | [     73ms] $ tar -xzf E:\pgtmp2924\backups\2026-11-29-sa\base.tar.gz -C E:\pgtmp2924\restore
+    | [   2173ms] -> rc=0 2100ms
+    | [   2173ms] --- extract base backup: 2.17s
+    | [   2173ms] --- write recovery config
+    | [   2175ms] recovery target: {"lsn": "0/60000000"}
+    | [   2176ms] --- write recovery config: 0.003s
+    | [   2176ms] --- start + replay WAL (PITR)
+    | [   2176ms] $ (detached) C:\pgsql16\bin\pg_ctl.exe -D E:\pgtmp2924\restore -l E:\pgtmp2924\restore.log -w -t 600 -o -p 5433 start
+    | [   2212ms] -> detached pid=18116
+    | [   7482ms] restored cluster promoted after 0.181s
+    | [   7482ms] restored cluster ready on port 5433 after 5.306s
+    | [   7482ms] --- start + replay WAL (PITR): 5.306s (budget 1800s, ok)
+    | [   7482ms] --- inspect recovery state
+    | [   7994ms] --- inspect recovery state: 0.512s
+    | [   9975ms] row counts at target: {"alembic_version": 1, "orgs": 100, "sites": 12, "members": 5000, "resource_listings": 800}
+    | [   9975ms] alembic version at target: 0006_reversible_change_log
+    | [   9977ms] report -> E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\pitr.json
+    | [   9977ms] leaving the restored cluster running for reconciliation (default); stop it with: pg_ctl -D <restore_data> stop
+[  62145ms] -> rc=0 10276ms
+[  62145ms] === PITR to the preflight target: 10.277s
+[  62146ms] BUDGET PITR to the pre-release target: 5.306s <= 1800s -> PASS
+[  62146ms] === reconcile the restored copy vs the pre-release baseline
+[  62907ms] === reconcile the restored copy vs the pre-release baseline: 0.760s
+[  62907ms] restored counts: {"members": 5000, "orgs": 100, "emails_not_null": 5000} reconcile_ok=True
+[  62907ms] === replay captured writes + cutover checks
+[  62909ms] $ C:\pgsql16\bin\psql.exe -X -q -d ms_platform -p 5433 -f E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\replay_capture.sql
+[  63183ms] -> rc=0 274ms
+[  64148ms] === replay captured writes + cutover checks: 1.241s
+[  64148ms] BUDGET replay + cutover checks: 1.241s <= 900s -> PASS
+[  64148ms] after cutover: {"members": 5012, "emails_not_null": 5000, "email_column_present": true, "new_members_replayed": 12, "replayed_fee_cents": 20400}
+[  64150ms] report -> E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_a\scenario_a.json
+[  64150ms] 
+[  64150ms] SUMMARY scenario A
+[  64150ms]   baseline members rows      : 5000
+[  64150ms]   preflight backup verified  : True
+[  64150ms]   recovery target LSN        : 0/60000000
+[  64150ms]   PITR seconds               : 5.306 (budget 1800)
+[  64150ms]   switch seconds             : 1.241 (budget 900)
+[  64150ms]   replayed writes            : 12
+[  64150ms]   result                     : PASS

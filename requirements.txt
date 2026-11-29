@@ -1,0 +1,6 @@
+# Runtime for the migrations, drills and checks in this repository.
+# PostgreSQL 16 client binaries (initdb, pg_ctl, pg_basebackup, psql) are a
+# separate prerequisite: set PGBIN to that bin directory.
+SQLAlchemy==2.0.36
+alembic==1.13.3
+psycopg[binary]==3.2.3

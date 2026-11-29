@@ -1,0 +1,14 @@
+== repair session ==
+table=members snapshot=_bak_members_20261129 expected_rows=833
+BEGIN
+SET
+SET
+SET
+pre_rows=833
+DROP TABLE
+SELECT 833
+UPDATE 833
+COMMENT
+COMMIT
+COMMIT ok: 833 rows repaired
+snapshot kept: _bak_members_20261129

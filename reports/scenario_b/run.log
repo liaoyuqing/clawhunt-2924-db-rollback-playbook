@@ -1,0 +1,115 @@
+[      8ms] === build lab and apply migration train
+[      9ms] fixture revision removed: 9001_drill_bad_conversion.py
+[    441ms] lab cluster already running on port 5432 with archive_mode = on
+[    449ms] WAL archive cleared and restored cluster removed
+[    449ms] ### resetting the drill databases
+[    450ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_955565.sql
+[   1062ms] -> rc=0 611ms
+[   1063ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_956178.sql
+[   1511ms] -> rc=0 448ms
+[   1513ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_956628.sql
+[   2083ms] -> rc=0 570ms
+[   2085ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_957200.sql
+[   2578ms] -> rc=0 493ms
+[   2580ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade head
+    | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    | INFO  [alembic.runtime.migration] Running upgrade  -> 0001_reversible_init, init member core tables (orgs, members)
+    | INFO  [alembic.runtime.migration] Running upgrade 0001_reversible_init -> 0002_expand_fee_cents, expand: add monthly_fee_cents and a partial lookup index
+    | INFO  [alembic.runtime.migration] Running upgrade 0002_expand_fee_cents -> 0003_destructive_drop_legacy_fee, destructive: backfill cents, then drop legacy fee columns
+    | INFO  [alembic.runtime.migration] Running upgrade 0003_destructive_drop_legacy_fee -> 0004_expand_resource_listings, expand: add resource_listings for the matchmaking module
+    | INFO  [alembic.runtime.migration] Running upgrade 0004_expand_resource_listings -> 0005_sites_table, add sites table used by the workspace operations module
+    | INFO  [alembic.runtime.migration] Running upgrade 0005_sites_table -> 0006_reversible_change_log, add change_log, the append-only journal used to replay post-release writes
+[   4245ms] -> rc=0 1665ms
+[   4249ms] fixture revision enabled: 9001_drill_bad_conversion.py
+[   4249ms] === build lab and apply migration train: 4.241s
+[   4249ms] BUDGET build lab + alembic upgrade head: 4.241s <= 300s -> PASS
+[   4249ms] === load fictional seed data
+[   4251ms] $ C:\pgsql16\bin\psql.exe -X -v ON_ERROR_STOP=1 -d ms_platform -f E:\pgtmp2924\sql\script_959365_seed_0005.sql
+    | SET
+    | TRUNCATE TABLE
+    | INSERT 0 100
+    | INSERT 0 12
+    | INSERT 0 5000
+    | INSERT 0 800
+    | ANALYZE
+    | ANALYZE
+    | ANALYZE
+    | ANALYZE
+[   4645ms] -> rc=0 393ms
+[   4645ms] === load fictional seed data: 0.396s
+[   5847ms] before: {"rows": 5000, "null_fee": 0, "mrr_cents": 90618570}
+[   5847ms] before subset: {"rows": 1223, "sum_cents": 22767014, "hash": "-39002693246"} eligible=833
+[   5847ms] === apply the faulty release (wrong unit conversion)
+[   5848ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade 9001_drill_bad_conversion
+    | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    | INFO  [alembic.runtime.migration] Running upgrade 0006_reversible_change_log -> 9001_drill_bad_conversion, DRILL ONLY - the faulty release behind scenario B (wrong unit conversion).
+[   7353ms] -> rc=0 1505ms
+[   7353ms] === apply the faulty release (wrong unit conversion): 1.505s
+[   9535ms] after fault: {"rows": 5000, "null_fee": 0, "mrr_cents": 22814196246}
+[   9536ms] MRR ratio after/before: 251.761
+[   9536ms] === measure affected rows with the repair predicate
+[   9876ms] === measure affected rows with the repair predicate: 0.340s
+[   9876ms] affected=833 recomputable=833
+[   9876ms] === dry run with a deliberately wrong expected count
+[   9880ms] $ C:\pgsql16\bin\psql.exe -X -v ON_ERROR_STOP=1 -d ms_platform -v table=members -v snap_date=20261129 -v expected_rows=840 -v where_clause=substr(id::text, 1, 2) < '40' AND monthly_fee_cents >= 1000000 -v set_clause=monthly_fee_cents = monthly_fee_cents / 1000 -f E:\pgtmp2924\sql\script_964993_repair_template.sql
+    | == repair session ==
+    | table=members snapshot=_bak_members_20261129 expected_rows=840
+    | BEGIN
+    | SET
+    | SET
+    | SET
+    | pre_rows=833
+    | DROP TABLE
+    | SELECT 833
+    | ABORT: pre_rows(833) != expected_rows(840) -> ROLLBACK
+    | ROLLBACK
+    | psql:E:/pgtmp2924/sql/script_964993_repair_template.sql:94: ERROR:  repair aborted: pre_rows <> expected_rows
+    | CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+[  10039ms] -> rc=3 158ms
+[  10040ms] === dry run with a deliberately wrong expected count: 0.164s
+[  10694ms] dry run rc=3 snapshot_absent=True data_unchanged=True
+[  10695ms] === run the repair template
+[  10698ms] $ C:\pgsql16\bin\psql.exe -X -v ON_ERROR_STOP=1 -d ms_platform -v table=members -v snap_date=20261129 -v expected_rows=833 -v where_clause=substr(id::text, 1, 2) < '40' AND monthly_fee_cents >= 1000000 -v set_clause=monthly_fee_cents = monthly_fee_cents / 1000 -f E:\pgtmp2924\sql\script_965811_repair_template.sql
+    | == repair session ==
+    | table=members snapshot=_bak_members_20261129 expected_rows=833
+    | BEGIN
+    | SET
+    | SET
+    | SET
+    | pre_rows=833
+    | DROP TABLE
+    | SELECT 833
+    | UPDATE 833
+    | COMMENT
+    | COMMIT
+    | COMMIT ok: 833 rows repaired
+    | snapshot kept: _bak_members_20261129
+[  10869ms] -> rc=0 171ms
+[  10873ms] === run the repair template: 0.178s
+[  11706ms] after repair: {"rows": 5000, "null_fee": 0, "mrr_cents": 90618570}
+[  11706ms] repair reproduces pre-release checksum: True
+[  11706ms] === verify the snapshot table
+[  12599ms] === verify the snapshot table: 0.893s
+[  12599ms] snapshot: {"name": "_bak_members_20261129", "exists": true, "rows": 833, "matches_affected": true, "sum_matches_faulted_sum": true, "column_count": 11, "columns_match_source": true, "retention_comment": "repair snapshot; drop after 30 days", "retention_days": 30}
+[  12599ms] === retention job discovery
+[  12780ms] === retention job discovery: 0.181s
+[  12781ms] === exercise the snapshot-based undo
+[  12782ms] $ C:\pgsql16\bin\psql.exe -X -q -d ms_platform -f E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_b\undo_from_snapshot.sql
+[  12977ms] -> rc=0 194ms
+[  13429ms] === exercise the snapshot-based undo: 0.648s
+[  13430ms] report -> E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_b\scenario_b.json
+[  13430ms] 
+[  13430ms] SUMMARY scenario B
+[  13430ms]   affected rows                : 833
+[  13430ms]   MRR ratio after/before       : 251.761
+[  13430ms]   exact inverse possible       : True
+[  13430ms]   dry run rolled back          : True
+[  13430ms]   dry run left no snapshot     : True
+[  13430ms]   repair rc                    : 0
+[  13430ms]   repair == pre-release hash   : True
+[  13430ms]   snapshot rows                : 833
+[  13430ms]   retention job sees           : 1
+[  13430ms]   undo restores fault state    : True
+[  13430ms]   result                       : PASS

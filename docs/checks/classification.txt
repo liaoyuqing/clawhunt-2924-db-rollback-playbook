@@ -1,0 +1,12 @@
+revision                          class         owner         downgrade
+------------------------------------------------------------------------------
+0001_reversible_init              reversible    db-platform   present   OK
+0002_expand_fee_cents             expand        db-platform   present   OK
+0003_destructive_drop_legacy_fee  destructive   db-platform   raises    OK
+0004_expand_resource_listings     expand        db-platform   present   OK
+0005_sites_table                  reversible    db-platform   present   OK
+0006_reversible_change_log        reversible    db-platform   present   OK
+
+revisions: 6   reversible: 3   expand: 2   destructive: 1
+result: PASS
+json -> docs\checks\classification.json

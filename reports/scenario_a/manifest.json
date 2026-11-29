@@ -1,0 +1,110 @@
+{
+  "release": "2026-11-29-sa",
+  "started_at": "2026-11-29T14:37:21.057963+00:00",
+  "database": "ms_platform",
+  "budget_seconds": 1800,
+  "steps": [
+    {
+      "step": "archive switch",
+      "seconds": 0.184
+    },
+    {
+      "step": "pg_basebackup (physical)",
+      "seconds": 8.658
+    },
+    {
+      "step": "archive WAL through the recovery target",
+      "seconds": 24.281
+    },
+    {
+      "step": "pg_dump (logical)",
+      "seconds": 0.436
+    },
+    {
+      "step": "pg_restore into scratch",
+      "seconds": 1.506
+    }
+  ],
+  "lsn_before_backup": "0/5DBB7A70",
+  "lsn_after_backup": "0/60000000",
+  "recovery_target_lsn": "0/60000000",
+  "recovery_target_time_utc": "2026-11-29 14:37:32.181814",
+  "timeline_id": 1,
+  "recovery_target_basis": "LSN immediately after the base backup completed and before the release; every WAL segment up to it is archived, so PITR stops exactly at the pre-release state.",
+  "archive_coverage": {
+    "last_archived_wal": "000000010000000000000061",
+    "archived_segno": 97,
+    "required_segno": 97,
+    "switches": 17
+  },
+  "source_fingerprint": {
+    "alembic_version": {
+      "exists": true,
+      "rows": 1,
+      "checksum": -414311887
+    },
+    "orgs": {
+      "exists": true,
+      "rows": 100,
+      "checksum": -1172630397
+    },
+    "sites": {
+      "exists": true,
+      "rows": 12,
+      "checksum": 3145572493
+    },
+    "members": {
+      "exists": true,
+      "rows": 5000,
+      "checksum": 124419224861
+    },
+    "resource_listings": {
+      "exists": true,
+      "rows": 800,
+      "checksum": 13534013418
+    }
+  },
+  "restored_fingerprint": {
+    "alembic_version": {
+      "exists": true,
+      "rows": 1,
+      "checksum": -414311887
+    },
+    "orgs": {
+      "exists": true,
+      "rows": 100,
+      "checksum": -1172630397
+    },
+    "sites": {
+      "exists": true,
+      "rows": 12,
+      "checksum": 3145572493
+    },
+    "members": {
+      "exists": true,
+      "rows": 5000,
+      "checksum": 124419224861
+    },
+    "resource_listings": {
+      "exists": true,
+      "rows": 800,
+      "checksum": 13534013418
+    }
+  },
+  "verification": {
+    "ok": true,
+    "mismatches": []
+  },
+  "artifacts": {
+    "base.tar.gz": 10918452,
+    "ms_platform.dump": 411970
+  },
+  "artifacts_dir": "E:\\pgtmp2924\\backups\\2026-11-29-sa",
+  "sha256": {
+    "base.tar.gz": "d751e8a170d0b3efc8e85f8927bc5da0600ce176498e72617e72a56ea9ab6d14",
+    "ms_platform.dump": "b61d3da553827dce70c4a31db1a047b2ef9096df76410f43cc9d1ab1ea6627b2"
+  },
+  "elapsed_seconds": 42.826,
+  "within_budget": true,
+  "finished_at": "2026-11-29T14:38:03.884035+00:00"
+}

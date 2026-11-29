@@ -1,0 +1,13 @@
+== repair session ==
+table=members snapshot=_bak_members_20261129 expected_rows=840
+BEGIN
+SET
+SET
+SET
+pre_rows=833
+DROP TABLE
+SELECT 833
+ABORT: pre_rows(833) != expected_rows(840) -> ROLLBACK
+ROLLBACK
+psql:E:/pgtmp2924/sql/script_964993_repair_template.sql:94: ERROR:  repair aborted: pre_rows <> expected_rows
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE

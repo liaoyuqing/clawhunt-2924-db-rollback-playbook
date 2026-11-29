@@ -1,0 +1,120 @@
+[      4ms] === variant 1: build lab for the split release
+[      5ms] fixture revision removed: 9001_drill_bad_conversion.py
+[    538ms] lab cluster already running on port 5432 with archive_mode = on
+[    547ms] WAL archive cleared and restored cluster removed
+[    547ms] ### resetting the drill databases
+[    548ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_421759.sql
+[   1423ms] -> rc=0 874ms
+[   1425ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_422637.sql
+[   2050ms] -> rc=0 624ms
+[   2053ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_423264.sql
+[   2894ms] -> rc=0 840ms
+[   2898ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_424109.sql
+[   3508ms] -> rc=0 610ms
+[   3510ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade head
+    | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    | INFO  [alembic.runtime.migration] Running upgrade  -> 0001_reversible_init, init member core tables (orgs, members)
+    | INFO  [alembic.runtime.migration] Running upgrade 0001_reversible_init -> 0002_expand_fee_cents, expand: add monthly_fee_cents and a partial lookup index
+    | INFO  [alembic.runtime.migration] Running upgrade 0002_expand_fee_cents -> 0003_destructive_drop_legacy_fee, destructive: backfill cents, then drop legacy fee columns
+    | INFO  [alembic.runtime.migration] Running upgrade 0003_destructive_drop_legacy_fee -> 0004_expand_resource_listings, expand: add resource_listings for the matchmaking module
+    | INFO  [alembic.runtime.migration] Running upgrade 0004_expand_resource_listings -> 0005_sites_table, add sites table used by the workspace operations module
+    | INFO  [alembic.runtime.migration] Running upgrade 0005_sites_table -> 0006_reversible_change_log, add change_log, the append-only journal used to replay post-release writes
+[   5557ms] -> rc=0 2046ms
+[   5560ms] fixture revision enabled: 9001_drill_autocommit.py
+[   5561ms] $ C:\pgsql16\bin\psql.exe -X -v ON_ERROR_STOP=1 -d ms_platform -f E:\AI接单\Clawhunt-2\delivery\work\2924\repo\scripts\seed\seed_0005.sql
+    | SET
+    | TRUNCATE TABLE
+    | INSERT 0 100
+    | INSERT 0 12
+    | INSERT 0 5000
+    | INSERT 0 800
+    | ANALYZE
+    | ANALYZE
+    | ANALYZE
+    | ANALYZE
+[   6197ms] -> rc=0 635ms
+[   6197ms] === variant 1: build lab for the split release: 6.192s
+[   6721ms] variant 1 before: {"label": "before the release", "alembic_version": "0006_reversible_change_log", "column_present": false, "index": {"exists": false, "valid": null}}
+[   6721ms] === variant 1: kill the migration backend mid-flight
+[  10989ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_432201.sql
+    | pg_terminate_backend 
+    | ----------------------
+    |  t
+    | (1 row)
+[  11138ms] -> rc=0 149ms
+[  11528ms] === variant 1: kill the migration backend mid-flight: 4.807s
+[  11985ms] variant 1 after kill: {"label": "after the interruption", "alembic_version": "0006_reversible_change_log", "column_present": true, "index": {"exists": false, "valid": null}}
+[  11985ms] === variant 1: resume by re-running the same revision
+[  11986ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade 9001_drill_autocommit
+    | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    | INFO  [alembic.runtime.migration] Running upgrade 0006_reversible_change_log -> 9001_drill_autocommit, DRILL ONLY - an expand migration with a non-transactional segment (scenario C1).
+[  19802ms] -> rc=0 7816ms
+[  19803ms] === variant 1: resume by re-running the same revision: 7.818s
+[  20622ms] variant 1 after resume: {"label": "after the resume", "alembic_version": "9001_drill_autocommit", "column_present": true, "index": {"exists": true, "valid": "true"}}
+[  20622ms] === variant 2: build lab for the transactional release
+[  20624ms] fixture revision removed: 9001_drill_autocommit.py
+[  20976ms] lab cluster already running on port 5432 with archive_mode = on
+[  20985ms] WAL archive cleared and restored cluster removed
+[  20985ms] ### resetting the drill databases
+[  20987ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_442198.sql
+[  21658ms] -> rc=0 670ms
+[  21662ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_442872.sql
+[  22153ms] -> rc=0 491ms
+[  22157ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_443367.sql
+[  23005ms] -> rc=0 847ms
+[  23008ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_444219.sql
+[  23514ms] -> rc=0 506ms
+[  23515ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade head
+    | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    | INFO  [alembic.runtime.migration] Running upgrade  -> 0001_reversible_init, init member core tables (orgs, members)
+    | INFO  [alembic.runtime.migration] Running upgrade 0001_reversible_init -> 0002_expand_fee_cents, expand: add monthly_fee_cents and a partial lookup index
+    | INFO  [alembic.runtime.migration] Running upgrade 0002_expand_fee_cents -> 0003_destructive_drop_legacy_fee, destructive: backfill cents, then drop legacy fee columns
+    | INFO  [alembic.runtime.migration] Running upgrade 0003_destructive_drop_legacy_fee -> 0004_expand_resource_listings, expand: add resource_listings for the matchmaking module
+    | INFO  [alembic.runtime.migration] Running upgrade 0004_expand_resource_listings -> 0005_sites_table, add sites table used by the workspace operations module
+    | INFO  [alembic.runtime.migration] Running upgrade 0005_sites_table -> 0006_reversible_change_log, add change_log, the append-only journal used to replay post-release writes
+[  25348ms] -> rc=0 1832ms
+[  25364ms] fixture revision enabled: 9001_drill_transactional.py
+[  25365ms] $ C:\pgsql16\bin\psql.exe -X -v ON_ERROR_STOP=1 -d ms_platform -f E:\AI接单\Clawhunt-2\delivery\work\2924\repo\scripts\seed\seed_0005.sql
+    | SET
+    | TRUNCATE TABLE
+    | INSERT 0 100
+    | INSERT 0 12
+    | INSERT 0 5000
+    | INSERT 0 800
+    | ANALYZE
+    | ANALYZE
+    | ANALYZE
+    | ANALYZE
+[  25953ms] -> rc=0 587ms
+[  25953ms] === variant 2: build lab for the transactional release: 5.331s
+[  26429ms] variant 2 before: {"label": "variant 2 before the release", "alembic_version": "0006_reversible_change_log", "column_present": false, "index": {"exists": false, "valid": null}}
+[  26429ms] === variant 2: kill the migration backend mid-flight
+[  30631ms] $ C:\pgsql16\bin\psql.exe -X -q -d postgres -f E:\pgtmp2924\sql\stmt_451842.sql
+    | pg_terminate_backend 
+    | ----------------------
+    |  t
+    | (1 row)
+[  30805ms] -> rc=0 174ms
+[  31186ms] === variant 2: kill the migration backend mid-flight: 4.757s
+[  31703ms] variant 2 after kill: {"label": "variant 2 after the interruption", "alembic_version": "0006_reversible_change_log", "column_present": false, "index": {"exists": false, "valid": null}}
+[  31703ms] === variant 2: clean retry after the interruption
+[  31703ms] $ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade 9001_drill_transactional
+    | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    | INFO  [alembic.runtime.migration] Running upgrade 0006_reversible_change_log -> 9001_drill_transactional, DRILL ONLY - a purely transactional expand migration (scenario C2).
+[  48636ms] -> rc=0 16932ms
+[  48637ms] === variant 2: clean retry after the interruption: 16.934s
+[  49443ms] variant 2 after retry: {"label": "variant 2 after the retry", "alembic_version": "9001_drill_transactional", "column_present": true, "index": {"exists": true, "valid": "true"}}
+[  49445ms] report -> E:\AI接单\Clawhunt-2\delivery\work\2924\repo\reports\scenario_c\scenario_c.json
+[  49445ms] 
+[  49445ms] SUMMARY scenario C
+[  49445ms]   split release: column survives kill   : True
+[  49445ms]   split release: index never built      : True
+[  49445ms]   split release: resume rc              : 0
+[  49445ms]   split release: index valid after      : True
+[  49445ms]   txn release: rolled back on kill      : True
+[  49445ms]   txn release: retry rc                 : 0
+[  49445ms]   result                                : PASS

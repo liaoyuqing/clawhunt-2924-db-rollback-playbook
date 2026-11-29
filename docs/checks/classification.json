@@ -1,0 +1,71 @@
+{
+  "revisions": [
+    {
+      "file": "0001_reversible_init_member_core.py",
+      "revision": "0001_reversible_init",
+      "rollback_class": "reversible",
+      "rollback_owner": "db-platform",
+      "has_note": true,
+      "has_downgrade": true,
+      "downgrade_raises": false,
+      "problems": []
+    },
+    {
+      "file": "0002_expand_fee_cents_and_lookup_index.py",
+      "revision": "0002_expand_fee_cents",
+      "rollback_class": "expand",
+      "rollback_owner": "db-platform",
+      "has_note": true,
+      "has_downgrade": true,
+      "downgrade_raises": false,
+      "problems": []
+    },
+    {
+      "file": "0003_destructive_drop_legacy_fee_columns.py",
+      "revision": "0003_destructive_drop_legacy_fee",
+      "rollback_class": "destructive",
+      "rollback_owner": "db-platform",
+      "has_note": true,
+      "has_downgrade": true,
+      "downgrade_raises": true,
+      "problems": []
+    },
+    {
+      "file": "0004_expand_resource_listings.py",
+      "revision": "0004_expand_resource_listings",
+      "rollback_class": "expand",
+      "rollback_owner": "db-platform",
+      "has_note": true,
+      "has_downgrade": true,
+      "downgrade_raises": false,
+      "problems": []
+    },
+    {
+      "file": "0005_sites_table.py",
+      "revision": "0005_sites_table",
+      "rollback_class": "reversible",
+      "rollback_owner": "db-platform",
+      "has_note": true,
+      "has_downgrade": true,
+      "downgrade_raises": false,
+      "problems": []
+    },
+    {
+      "file": "0006_reversible_change_log.py",
+      "revision": "0006_reversible_change_log",
+      "rollback_class": "reversible",
+      "rollback_owner": "db-platform",
+      "has_note": true,
+      "has_downgrade": true,
+      "downgrade_raises": false,
+      "problems": []
+    }
+  ],
+  "counts": {
+    "reversible": 3,
+    "expand": 2,
+    "destructive": 1
+  },
+  "failed": 0,
+  "result": "PASS"
+}

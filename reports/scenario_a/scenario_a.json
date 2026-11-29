@@ -1,0 +1,104 @@
+{
+  "scenario": "A: dropped column",
+  "started_at": "2026-11-29T14:37:15.678673+00:00",
+  "steps": [
+    {
+      "phase": "build lab + alembic upgrade head",
+      "seconds": 4.117,
+      "budget_seconds": 300,
+      "within_budget": true
+    },
+    {
+      "phase": "seed",
+      "seconds": 0.425
+    },
+    {
+      "phase": "preflight backup + restore verification",
+      "seconds": 43.111,
+      "budget_seconds": 1800,
+      "within_budget": true
+    },
+    {
+      "phase": "faulty release",
+      "seconds": 2.101,
+      "rc": 0
+    },
+    {
+      "phase": "post-release writes",
+      "seconds": 0.564
+    },
+    {
+      "phase": "journal export",
+      "seconds": 0.174
+    },
+    {
+      "phase": "PITR to the pre-release target",
+      "seconds": 5.306,
+      "budget_seconds": 1800,
+      "within_budget": true
+    },
+    {
+      "phase": "reconcile",
+      "seconds": 0.76
+    },
+    {
+      "phase": "replay + cutover checks",
+      "seconds": 1.241,
+      "budget_seconds": 900,
+      "within_budget": true
+    }
+  ],
+  "revision_after_train": "0006_reversible_change_log",
+  "baseline": {
+    "members": 5000,
+    "orgs": 100,
+    "emails_not_null": 5000
+  },
+  "recovery_target_lsn": "0/60000000",
+  "backup_verified": true,
+  "revision_after_release": "9001_drill_drop_contact_email",
+  "symptom": {
+    "rc": 3,
+    "sqlstate": "42703",
+    "message": [
+      "psql:E:/pgtmp2924/sql/stmt_86311.sql:2: ERROR:  column \"email\" does not exist"
+    ]
+  },
+  "post_release_writes": {
+    "members_created": 12,
+    "journal_rows": 12
+  },
+  "journal_file": "change_log_capture.csv",
+  "journal_rows_exported": 12,
+  "pitr": {
+    "pitr_seconds": 5.306239300000016,
+    "alembic_version_at_target": "0006_reversible_change_log",
+    "row_counts_at_target": {
+      "alembic_version": 1,
+      "orgs": 100,
+      "sites": 12,
+      "members": 5000,
+      "resource_listings": 800
+    },
+    "target_lsn": "0/60000060",
+    "recovery_ok": true
+  },
+  "restored": {
+    "members": 5000,
+    "orgs": 100,
+    "emails_not_null": 5000
+  },
+  "reconcile_ok": true,
+  "switch_seconds": 1.241,
+  "switch_within_budget": true,
+  "after_cutover": {
+    "members": 5012,
+    "emails_not_null": 5000,
+    "email_column_present": true,
+    "new_members_replayed": 12,
+    "replayed_fee_cents": 20400
+  },
+  "recovery_ok": true,
+  "finished_at": "2026-11-29T14:38:19.824157+00:00",
+  "result": "PASS"
+}

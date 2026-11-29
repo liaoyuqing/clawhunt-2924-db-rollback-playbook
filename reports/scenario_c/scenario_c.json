@@ -1,0 +1,137 @@
+{
+  "scenario": "C: interrupted expand migration",
+  "started_at": "2026-11-29T14:43:41.217046+00:00",
+  "steps": [
+    {
+      "phase": "variant 1 setup",
+      "seconds": 6.192
+    },
+    {
+      "phase": "variant 1 kill",
+      "seconds": 4.807
+    },
+    {
+      "phase": "variant 1 resume",
+      "seconds": 7.818
+    },
+    {
+      "phase": "variant 2 setup",
+      "seconds": 5.331
+    },
+    {
+      "phase": "variant 2 kill",
+      "seconds": 4.757
+    },
+    {
+      "phase": "variant 2 retry",
+      "seconds": 16.934
+    }
+  ],
+  "variant_split": {
+    "before": {
+      "label": "before the release",
+      "alembic_version": "0006_reversible_change_log",
+      "column_present": false,
+      "index": {
+        "exists": false,
+        "valid": null
+      }
+    },
+    "kill": {
+      "revision": "9001_drill_autocommit",
+      "kill_after_seconds": 4.0,
+      "backend_pid": "2804",
+      "killed": true,
+      "terminate_result": "(1 row)",
+      "alembic_rc": 1,
+      "elapsed_seconds": 4.807,
+      "stderr_tail": [
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\Administrator\\.venvs\\hf-bgm\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 677, in _revalidate_connection",
+        "    self._invalid_transaction()",
+        "  File \"C:\\Users\\Administrator\\.venvs\\hf-bgm\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 667, in _invalid_transaction",
+        "    raise exc.PendingRollbackError(",
+        "sqlalchemy.exc.PendingRollbackError: Can't reconnect until invalid transaction is rolled back.  Please rollback() fully before proceeding (Background on this error at: https://sqlalche.me/e/20/8s2b)"
+      ]
+    },
+    "after": {
+      "label": "after the interruption",
+      "alembic_version": "0006_reversible_change_log",
+      "column_present": true,
+      "index": {
+        "exists": false,
+        "valid": null
+      }
+    },
+    "half_applied": true,
+    "index_never_built": true,
+    "resume": {
+      "rc": 0,
+      "state": {
+        "label": "after the resume",
+        "alembic_version": "9001_drill_autocommit",
+        "column_present": true,
+        "index": {
+          "exists": true,
+          "valid": "true"
+        }
+      },
+      "revision_now": "9001_drill_autocommit",
+      "index_valid_after_resume": true
+    }
+  },
+  "variant_transactional": {
+    "before": {
+      "label": "variant 2 before the release",
+      "alembic_version": "0006_reversible_change_log",
+      "column_present": false,
+      "index": {
+        "exists": false,
+        "valid": null
+      }
+    },
+    "kill": {
+      "revision": "9001_drill_transactional",
+      "kill_after_seconds": 4.0,
+      "backend_pid": "44740",
+      "killed": true,
+      "terminate_result": "(1 row)",
+      "alembic_rc": 1,
+      "elapsed_seconds": 4.756,
+      "stderr_tail": [
+        "sqlalchemy.exc.OperationalError: (psycopg.OperationalError) consuming input failed: terminating connection due to administrator command",
+        "server closed the connection unexpectedly",
+        "\tThis probably means the server terminated abnormally",
+        "\tbefore or while processing the request.",
+        "[SQL: SELECT pg_sleep(15)]",
+        "(Background on this error at: https://sqlalche.me/e/20/e3q8)"
+      ]
+    },
+    "after": {
+      "label": "variant 2 after the interruption",
+      "alembic_version": "0006_reversible_change_log",
+      "column_present": false,
+      "index": {
+        "exists": false,
+        "valid": null
+      }
+    },
+    "fully_rolled_back": true,
+    "retry": {
+      "rc": 0,
+      "state": {
+        "label": "variant 2 after the retry",
+        "alembic_version": "9001_drill_transactional",
+        "column_present": true,
+        "index": {
+          "exists": true,
+          "valid": "true"
+        }
+      },
+      "revision_now": "9001_drill_transactional"
+    }
+  },
+  "recovery_ok": true,
+  "finished_at": "2026-11-29T14:44:30.656057+00:00",
+  "result": "PASS"
+}
